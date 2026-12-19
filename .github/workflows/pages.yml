@@ -17,7 +17,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Revisar enlaces internos
         run: |
           for f in *.html; do
@@ -25,16 +25,26 @@ jobs:
               [ -f "$l" ] || { echo "Enlace roto en $f: $l"; exit 1; }
             done
           done
-      - name: Generar sitemap
+      - name: Revisar datos del vendedor antes de vender
         run: |
-          BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          val() { grep -E "^\s*$1:" config.js | sed -E 's/^[^"]*"([^"]*)".*/\1/'; }
+          if [ -n "$(val linkCompra)" ]; then
+            for k in responsable domicilio correoSoporte; do
+              [ -n "$(val $k)" ] || { echo "Hay enlace de compra pero falta '$k' en config.js (aviso de privacidad y términos)."; exit 1; }
+            done
+          fi
+      - name: Preparar solo los archivos públicos
+        run: |
+          mkdir _site
+          cp *.html *.js og.png _site/
+          BASE="https://ispirato.datacheck.dpdns.org"
           { echo '<?xml version="1.0" encoding="UTF-8"?>'; echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             for f in *.html; do p=$f; [ "$f" = index.html ] && p=""; echo "<url><loc>$BASE/$p</loc></url>"; done
-            echo '</urlset>'; } > sitemap.xml
-          printf "User-agent: *\nAllow: /\nSitemap: $BASE/sitemap.xml\n" > robots.txt
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+            echo '</urlset>'; } > _site/sitemap.xml
+          printf "User-agent: *\nAllow: /\nSitemap: $BASE/sitemap.xml\n" > _site/robots.txt
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: .
+          path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
