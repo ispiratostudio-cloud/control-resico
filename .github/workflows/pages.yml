@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir _site
           cp *.html *.js og.png _site/
-          BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          BASE="https://ispirato.datacheck.dpdns.org"
           { echo '<?xml version="1.0" encoding="UTF-8"?>'; echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             for f in *.html; do p=$f; [ "$f" = index.html ] && p=""; echo "<url><loc>$BASE/$p</loc></url>"; done
             echo '</urlset>'; } > _site/sitemap.xml
